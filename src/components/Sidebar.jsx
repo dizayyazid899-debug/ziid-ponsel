@@ -9,7 +9,7 @@ import { useApp } from '../contexts/AppContext';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function Sidebar() {
-  const { isSidebarOpen } = useApp();
+  const { isSidebarOpen, toggleSidebar } = useApp();
   const { user } = useAuth();
 
   const publicItems = [
@@ -45,19 +45,28 @@ export default function Sidebar() {
   ];
 
   return (
-    <aside
-      className={`bg-base-200 border-r border-base-300/40 min-h-[calc(100vh-4rem)] transition-all duration-300 z-20 sticky top-16 select-none flex-shrink-0 ${
-        isSidebarOpen ? 'w-64' : 'w-0 -translate-x-64 lg:w-20 lg:translate-x-0'
-      } overflow-hidden`}
-    >
-      <div className="flex flex-col gap-2 p-3 h-[calc(100vh-6rem)] overflow-y-auto scrollbar-thin">
-        {menuGroups.map((group) => (
-          <div key={group.label} className="space-y-1">
-            {isSidebarOpen && (
-              <p className="text-xs font-bold uppercase tracking-widest text-base-content/30 px-4 pt-3 pb-1">
-                {group.label}
-              </p>
-            )}
+    <>
+      {/* Mobile Overlay */}
+      {isSidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden transition-opacity"
+          onClick={toggleSidebar}
+        />
+      )}
+
+      <aside
+        className={`bg-base-200 border-r border-base-300/40 h-[calc(100vh-4rem)] transition-all duration-300 z-50 fixed lg:sticky top-16 select-none flex-shrink-0 ${
+          isSidebarOpen ? 'w-64 translate-x-0' : '-translate-x-full lg:w-20 lg:translate-x-0'
+        } overflow-hidden`}
+      >
+        <div className="flex flex-col gap-2 p-3 h-full overflow-y-auto scrollbar-thin">
+          {menuGroups.map((group) => (
+            <div key={group.label} className="space-y-1">
+              {(isSidebarOpen || window.innerWidth < 1024) && (
+                <p className="text-xs font-bold uppercase tracking-widest text-base-content/30 px-4 pt-3 pb-1">
+                  {group.label}
+                </p>
+              )}
             {group.items.map((item) => {
               const Icon = item.icon;
               return (
@@ -98,5 +107,6 @@ export default function Sidebar() {
         )}
       </div>
     </aside>
+    </>
   );
 }
